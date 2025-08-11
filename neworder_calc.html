@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>注文数計算ツール</title>
+<style>
+  body {
+    font-family: sans-serif;
+    max-width: 480px;
+    margin: auto;
+    padding: 20px;
+    background: #f0f0f0;
+  }
+  h2 {
+    text-align: center;
+  }
+  label {
+    display: block;
+    margin-top: 12px;
+  }
+  input[type="number"] {
+    width: 100%;
+    font-size: 1.2em;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    font-size: 1.3em;
+    padding: 12px;
+    background: #0078d4;
+    color: white;
+    border: none;
+    border-radius: 6px;
+  }
+  button:active {
+    background: #005ea3;
+  }
+  #result {
+    margin-top: 25px;
+    font-weight: bold;
+    font-size: 1.3em;
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+  }
+  .negative {
+    color: red;
+  }
+</style>
+</head>
+<body>
+
+<h2>注文数計算ツール</h2>
+
+<label>注文数
+  <input type="number" id="order" min="0" />
+</label>
+
+<label>生産総数
+  <input type="number" id="production" min="0" />
+</label>
+
+<h3>不良数（各項目）</h3>
+
+<label>ネジ
+  <input type="number" id="defect_screw" min="0" />
+</label>
+<label>キャップ
+  <input type="number" id="defect_cap" min="0" />
+</label>
+<label>スパウト
+  <input type="number" id="defect_spout" min="0" />
+</label>
+<label>シリンダー
+  <input type="number" id="defect_cylinder" min="0" />
+</label>
+<label>パイプ
+  <input type="number" id="defect_pipe" min="0" />
+</label>
+
+<label>サンプル数
+  <input type="number" id="sample" min="0" />
+</label>
+
+<button onclick="calculate()">計算する</button>
+
+<div id="result"></div>
+
+<script>
+function calculate() {
+  function getVal(id) {
+    const v = document.getElementById(id).value;
+    return v === "" ? 0 : Number(v);
+  }
+
+  const order = getVal("order");
+  const production = getVal("production");
+  const screw = getVal("defect_screw");
+  const cap = getVal("defect_cap");
+  const spout = getVal("defect_spout");
+  const cylinder = getVal("defect_cylinder");
+  const pipe = getVal("defect_pipe");
+  const sample = getVal("sample");
+
+  if (
+    order < 0 || production < 0 || screw < 0 || cap < 0 || spout < 0 ||
+    cylinder < 0 || pipe < 0 || sample < 0
+  ) {
+    document.getElementById("result").textContent = "すべて0以上の数字を入力してください。";
+    return;
+  }
+
+  const totalDefect = screw + cap + spout + cylinder + pipe;
+  const goodProduct = production - totalDefect;
+  const delivery = goodProduct - sample - totalDefect;
+  const stock = goodProduct - order;
+
+  if (goodProduct < 0) {
+    document.getElementById("result").textContent = "不良数が生産総数を超えています。";
+    return;
+  }
+
+  if (delivery < 0) {
+    document.getElementById("result").textContent = "納品数が負の値になっています。入力値を確認してください。";
+    return;
+  }
+
+  let stockDisplay;
+  if (stock < 0) {
+    stockDisplay = `<span class="negative">−${Math.abs(stock)} 個（在庫不足）</span>`;
+  } else {
+    stockDisplay = `${stock} 個`;
+  }
+
+  document.getElementById("result").innerHTML =
+    `不良総数：${totalDefect} 個<br>` +
+    `良品数：${goodProduct} 個<br>` +
+    `納品数（良品数−サンプル−不良数）：${delivery} 個<br>` +
+    `在庫（良品数−注文数）：${stockDisplay}`;
+}
+</script>
+
+</body>
+</html>
